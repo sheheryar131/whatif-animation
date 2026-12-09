@@ -1,0 +1,6 @@
+render/frames/*.png
+*.tmp
+__pycache__/
+node_modules/
+*.blend1
+*.blend2

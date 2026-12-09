@@ -1,0 +1,13 @@
+{
+  "name": "whatif-animation",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "render:silent": "node whatif/capture.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.2",
+    "three": "0.187.0"
+  }
+}
