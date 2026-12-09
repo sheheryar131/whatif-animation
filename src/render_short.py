@@ -1,4 +1,4 @@
-"""Render a silent vertical 3D short: What If Time Stopped?"""
+"""Render a silent vertical 3D short: What If Gravity Vanished?"""
 import bpy
 import math
 import random
@@ -19,8 +19,8 @@ for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.dat
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE_NEXT"
 scene.eevee.taa_render_samples = 2
-scene.render.resolution_x = 270
-scene.render.resolution_y = 480
+scene.render.resolution_x = 216
+scene.render.resolution_y = 384
 scene.render.resolution_percentage = 100
 scene.render.fps = 12
 scene.render.image_settings.file_format = "PNG"
@@ -84,7 +84,7 @@ for obj in watch_parts:
 watch_root.location = (0, 0.08, 1.35)
 watch_root.rotation_euler = (0, 0, 0)
 
-# A few beveled droplets are caught in the air around the stopped watch.
+# Rain rises when gravity disappears, then falls when it returns.
 drops = []
 for i in range(22):
     x = random.uniform(-2.0, 2.0)
@@ -100,7 +100,25 @@ for i in range(22):
         p.use_smooth = True
     drops.append((d, z))
 
-# Floating brass dust, kept sparse to protect the clean silhouette.
+def animate_zero_g(obj, base_z, lift=2.0, phase=0.0):
+    """Rise for ten seconds, drift, then return when gravity comes back."""
+    base_x = obj.location.x
+    for frame, offset in ((1, 0), (54, 0), (90, lift * 0.6),
+                          (120, lift), (180, lift * 1.12),
+                          (192, lift * 0.98), (204, lift * 0.68),
+                          (216, lift * 0.22), (228, 0), (360, 0)):
+        obj.location.z = base_z + offset
+        obj.location.x = base_x + math.sin(frame / 47 + phase) * 0.06
+        obj.keyframe_insert(data_path="location", frame=frame)
+    if obj.animation_data and obj.animation_data.action:
+        for curve in obj.animation_data.action.fcurves:
+            for point in curve.keyframe_points:
+                point.interpolation = "BEZIER"
+
+for i, (drop, base_z) in enumerate(drops):
+    animate_zero_g(drop, base_z, lift=random.uniform(1.2, 2.8), phase=i)
+
+# Floating brass dust catches the light as the city loses its anchor.
 for i in range(54):
     x = random.uniform(-4.2, 4.2)
     y = random.uniform(-1.0, 1.3)
@@ -110,6 +128,7 @@ for i in range(54):
     p = bpy.context.object
     p.name = f"Gilded dust {i+1:03d}"
     p.data.materials.append(glow_mat if i % 7 == 0 else gold_mat)
+    animate_zero_g(p, z, lift=random.uniform(0.6, 2.3), phase=i * 0.4)
 
 # A compact frozen city street carries the pilot's original robot-through-the-rain premise.
 road_mat = principled("Wet asphalt", (0.022, 0.038, 0.056), 0.18, 0.23)
@@ -155,12 +174,13 @@ for side in (-1, 1):
 for y in range(4, 32, 4):
     cube(f"Center line {y}", (0, y, 0.025), (0.075, 1.25, 0.025), gold_mat)
 
-# Imported CC0 RobotExpressive model, stopped mid-step after the clock locks.
+# Imported CC0 RobotExpressive model, pulled gently upward during zero gravity.
 bpy.ops.import_scene.gltf(filepath=str(Path(ROOT) / "whatif/robot.glb"))
 robot = bpy.data.objects.get("RobotArmature")
 if robot:
     robot.name = "Robot | CC0 RobotExpressive"
     robot.location = (-0.8, 3.5, 0.02)
+    animate_zero_g(robot, 0.02, lift=0.9, phase=1.7)
     # The GLB walking action contains a 0.01 root scale; compensate so the
     # posed character remains human-sized in Blender's metre-based scene.
     robot.scale = (20.0, 20.0, 20.0)
@@ -202,6 +222,7 @@ for i in range(11):
     d = bpy.context.object
     d.name = f"City rain {i+1:02d}"
     d.data.materials.append(drop_mat)
+    animate_zero_g(d, z, lift=1.4 + i * 0.08, phase=i * 0.7)
 
 def area(name, loc, energy, color, size, target=(0, 0, 1.3)):
     data = bpy.data.lights.new(name, "AREA")
@@ -243,15 +264,19 @@ def aim_camera(frame, loc, target=(0, 0, 1.38), lens=None):
     cam_data.keyframe_insert(data_path="lens", frame=frame)
 
 FPS = 12
-DURATION = 12
+DURATION = 30
 END = FPS * DURATION
 scene.frame_start = 1
 scene.frame_end = END
 
-# Extreme close-up opens, then reveals the impossible suspended instant.
+# Begin at the pocket watch, then stay close enough to read the robot's lift and fall.
 aim_camera(1, (0.18, -5.7, 1.65), target=(0, -0.1, 1.35), lens=88)
-aim_camera(30, (0.0, -8.4, 2.45), target=(-0.8, 3.5, 1.25), lens=45)
-aim_camera(72, (0.2, -12.4, 3.4), target=(0, 18.0, 1.9), lens=28)
+aim_camera(42, (-6.0, -2.0, 3.1), target=(-0.8, 3.5, 0.8), lens=48)
+aim_camera(54, (-4.6, -1.0, 2.5), target=(-0.8, 3.5, 0.35), lens=48)
+aim_camera(176, (-4.4, -0.8, 3.0), target=(-0.8, 3.5, 1.25), lens=48)
+aim_camera(228, (-4.6, -1.0, 2.5), target=(-0.8, 3.5, 0.35), lens=48)
+aim_camera(270, (0.2, -4.0, 3.2), target=(0, 14.0, 2.5), lens=37)
+aim_camera(300, (-0.5, 4.0, 4.0), target=(0, 30.4, 2.25), lens=34)
 aim_camera(END, (0.3, 4.0, 4.0), target=(0, 30.4, 2.25), lens=34)
 for obj in (cam,):
     if obj.animation_data and obj.animation_data.action:
@@ -327,5 +352,5 @@ scene.render.fps = FPS
 scene.frame_set(1)
 
 bpy.ops.file.pack_all()
-bpy.ops.wm.save_as_mainfile(filepath=str(Path(ROOT) / "whatif_time_stopped.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=str(Path(ROOT) / "whatif_gravity_vanished.blend"))
 bpy.ops.render.render(animation=True)
