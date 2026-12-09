@@ -18,9 +18,9 @@ for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.dat
 
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE_NEXT"
-scene.eevee.taa_render_samples = 4
-scene.render.resolution_x = 360
-scene.render.resolution_y = 640
+scene.eevee.taa_render_samples = 2
+scene.render.resolution_x = 270
+scene.render.resolution_y = 480
 scene.render.resolution_percentage = 100
 scene.render.fps = 12
 scene.render.image_settings.file_format = "PNG"
@@ -122,6 +122,7 @@ scene.collection.objects.link(road)
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -13, -0.07))
 road = bpy.context.object
 road.name = "Long rain-slick avenue"
+road.location.y = 13
 road.dimensions = (12, 42, 0.16)
 bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
 road.data.materials.append(road_mat)
@@ -139,7 +140,7 @@ def cube(name, location, dimensions, material, bevel=0):
     return obj
 
 for side in (-1, 1):
-    for j, y in enumerate((-7, -14, -22, -30)):
+    for j, y in enumerate((7, 14, 22, 30)):
         h = (8, 12, 9, 15)[j]
         x = side * (7.2 + (j % 2) * 1.2)
         cube(f"Tower {side} {j}", (x, y, h / 2 - 0.02), (4.6, 5.5, h), concrete, 0.08)
@@ -151,7 +152,7 @@ for side in (-1, 1):
                 cube(f"Window {side}-{j}-{row}-{col}", (wx, wy, row * 2.05), (0.48, 0.035, 0.88), window_mat)
 
 # Broken center-line dashes reflect the amber clockwork palette.
-for y in range(-31, -4, 4):
+for y in range(4, 32, 4):
     cube(f"Center line {y}", (0, y, 0.025), (0.075, 1.25, 0.025), gold_mat)
 
 # Imported CC0 RobotExpressive model, stopped mid-step after the clock locks.
@@ -159,7 +160,7 @@ bpy.ops.import_scene.gltf(filepath=str(Path(ROOT) / "whatif/robot.glb"))
 robot = bpy.data.objects.get("RobotArmature")
 if robot:
     robot.name = "Robot | CC0 RobotExpressive"
-    robot.location = (-0.8, -3.5, 0.02)
+    robot.location = (-0.8, 3.5, 0.02)
     # The GLB walking action contains a 0.01 root scale; compensate so the
     # posed character remains human-sized in Blender's metre-based scene.
     robot.scale = (20.0, 20.0, 20.0)
@@ -189,7 +190,7 @@ if robot:
 
 # A luminous oval at the end of the avenue becomes the final visual question.
 bpy.ops.mesh.primitive_torus_add(major_radius=1.38, minor_radius=0.085, major_segments=96, minor_segments=16,
-                                location=(0, -30.7, 2.25), rotation=(math.radians(90), 0, 0))
+                                location=(0, 30.7, 2.25), rotation=(math.radians(90), 0, 0))
 portal = bpy.context.object
 portal.name = "Open time fracture"
 portal.scale = (1, 1.55, 1)
@@ -197,7 +198,7 @@ portal.data.materials.append(cyan_mat)
 for i in range(11):
     z = 0.65 + i * 0.33
     bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.055,
-                                         location=(random.uniform(-0.9, 0.9), -29.8, z))
+                                         location=(random.uniform(-0.9, 0.9), 29.8, z))
     d = bpy.context.object
     d.name = f"City rain {i+1:02d}"
     d.data.materials.append(drop_mat)
@@ -218,9 +219,9 @@ area("Amber key | upper left", (-3.8, -4.5, 5.3), 260, (1.0, 0.59, 0.31), 4.5)
 area("Cold rim | right", (3.4, 1.0, 3.7), 300, (0.18, 0.53, 1.0), 3.2)
 area("Soft face fill", (0.0, -5.2, 1.25), 80, (0.76, 0.84, 1.0), 3.4)
 area("Top glint", (0.0, 0.0, 6.3), 130, (1.0, 0.75, 0.39), 2.5)
-area("Portal spill", (0.0, -28.5, 3.0), 600, (0.08, 0.48, 1.0), 4.0, target=(0, -34, 1.5))
-area("Robot face light", (0.0, -5.8, 4.6), 500, (0.35, 0.68, 1.0), 3.0, target=(-0.8, -3.5, 1.1))
-area("Avenue soft fill", (-5.0, -13.0, 7.5), 700, (0.25, 0.42, 0.72), 9.0, target=(0, -18, 0.6))
+area("Portal spill", (0.0, 28.5, 3.0), 600, (0.08, 0.48, 1.0), 4.0, target=(0, 34, 1.5))
+area("Robot face light", (0.0, 1.2, 4.6), 500, (0.35, 0.68, 1.0), 3.0, target=(-0.8, 3.5, 1.1))
+area("Avenue soft fill", (-5.0, 13.0, 7.5), 700, (0.25, 0.42, 0.72), 9.0, target=(0, 18, 0.6))
 
 cam_data = bpy.data.cameras.new("Slow orbit camera")
 cam = bpy.data.objects.new("Slow orbit camera", cam_data)
@@ -249,9 +250,9 @@ scene.frame_end = END
 
 # Extreme close-up opens, then reveals the impossible suspended instant.
 aim_camera(1, (0.18, -5.7, 1.65), target=(0, -0.1, 1.35), lens=88)
-aim_camera(30, (0.0, 4.0, 2.45), target=(-0.8, -3.5, 1.25), lens=45)
-aim_camera(72, (0.2, 2.0, 3.4), target=(0, -18.0, 1.9), lens=28)
-aim_camera(END, (0.3, -8.0, 4.0), target=(0, -30.4, 2.25), lens=34)
+aim_camera(30, (0.0, -8.4, 2.45), target=(-0.8, 3.5, 1.25), lens=45)
+aim_camera(72, (0.2, -12.4, 3.4), target=(0, 18.0, 1.9), lens=28)
+aim_camera(END, (0.3, 4.0, 4.0), target=(0, 30.4, 2.25), lens=34)
 for obj in (cam,):
     if obj.animation_data and obj.animation_data.action:
         for fc in obj.animation_data.action.fcurves:
